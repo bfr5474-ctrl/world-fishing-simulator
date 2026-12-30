@@ -1,0 +1,21 @@
+{
+  "name": "world-fishing-simulator",
+  "version": "0.1.0",
+  "description": "Realistic open-world online multiplayer 3D fishing simulator (Phase 1: Foundation)",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "start": "node server/index.js",
+    "build:start": "vite build && node server/index.js",
+    "test:phase1": "node tests/phase1-server.test.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "three": "^0.172.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.7"
+  }
+}

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Fishing Simulator — Online Multiplayer</title>
+  <meta name="description" content="Realistic open-world 3D online multiplayer fishing simulator with coastal town, dynamic weather, day/night cycle, and first/third person cameras." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23162430'/%3E%3Cpath d='M9 21c4 0 7-3 7-7V7m0 0l3 3m-3-3l-3 3M21 15c2 2 2 6-1 8-2 1-5 1-7-1' stroke='%23d4a962' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="World Fishing Simulator 3D viewport"></canvas>
+
+  <!-- Main Menu Overlay (live 3D harbour orbits behind) -->
+  <section id="screen-menu" class="screen-overlay menu-layout">
+    <div class="menu-vignette"></div>
+    <div class="menu-panel">
+      <div class="brand-mark">ONLINE MULTIPLAYER · PHASE 1</div>
+      <h1 class="game-title">WORLD FISHING<br />SIMULATOR</h1>
+      <p class="game-subtitle">
+        Explore Cape Haven — a living coastal fishing town with an authoritative
+        multiplayer server, synchronized weather, and seamless first- and third-person play.
+      </p>
+
+      <div id="server-status-bar" class="status-bar">
+        <span class="status-dot" id="menu-status-dot"></span>
+        <span id="menu-status-text">Checking server status…</span>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn-primary" type="button">Enter Harbour</button>
+        <button id="btn-open-creator" class="btn-secondary" type="button">Customize Angler</button>
+      </div>
+
+      <div class="menu-footer">
+        <span>Dedicated 20 Hz Server</span>
+        <span class="sep">·</span>
+        <span>FP &amp; TP Cameras</span>
+        <span class="sep">·</span>
+        <span>Dynamic Day &amp; Weather</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Character Creator Overlay (live 3D character turntable on left) -->
+  <section id="screen-creator" class="screen-overlay hidden">
+    <div class="creator-hint">Drag to rotate angler · Scroll to zoom</div>
+    <aside class="creator-drawer">
+      <header class="drawer-header">
+        <div>
+          <div class="eyebrow">ANGLER PROFILE</div>
+          <h2>Character Creation</h2>
+        </div>
+        <button id="btn-creator-back" class="icon-btn" type="button" title="Back to Menu">✕</button>
+      </header>
+
+      <div class="creator-scroll">
+        <div class="field-group">
+          <label for="input-display-name">Display Name</label>
+          <input id="input-display-name" type="text" maxlength="20" placeholder="Captain Miller" autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label>Body Build</label>
+          <div id="opt-build" class="segmented-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Skin Tone</label>
+          <div id="opt-skin" class="swatch-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Hair Style</label>
+          <div id="opt-hair-style" class="segmented-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Hair Color</label>
+          <div id="opt-hair-color" class="swatch-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Headwear</label>
+          <div id="opt-hat" class="segmented-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Jacket &amp; Hat Color</label>
+          <div id="opt-jacket" class="swatch-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Waders / Trousers</label>
+          <div id="opt-pants" class="swatch-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Deck Boots</label>
+          <div id="opt-boots" class="swatch-row"></div>
+        </div>
+      </div>
+
+      <footer class="drawer-footer">
+        <button id="btn-creator-random" class="btn-ghost" type="button">Randomize</button>
+        <button id="btn-creator-join" class="btn-primary" type="button">Join Online World</button>
+      </footer>
+    </aside>
+  </section>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Left: Compass & Current Zone -->
+    <div class="hud-top-left">
+      <div class="compass-frame">
+        <div class="compass-caret"></div>
+        <div id="compass-tape" class="compass-tape"></div>
+      </div>
+      <div class="zone-strip">
+        <span id="hud-zone">Harbour Square</span>
+        <span class="sep">·</span>
+        <span id="hud-coords">0, 26</span>
+      </div>
+    </div>
+
+    <!-- Top Right: Server Time, Weather, Multiplayer Stats -->
+    <div class="hud-top-right">
+      <div class="telemetry-card">
+        <div class="telemetry-row">
+          <span id="hud-clock" class="clock-readout">08:21</span>
+          <span class="divider-v"></span>
+          <span id="hud-weather">Clear Skies</span>
+        </div>
+        <div class="telemetry-sub">
+          <span><strong id="hud-online">1</strong> online</span>
+          <span class="sep">·</span>
+          <span id="hud-ping">12 ms</span>
+          <span class="sep">·</span>
+          <span id="hud-cam-label">TP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Center Crosshair (FP mode only) -->
+    <div id="crosshair" class="crosshair hidden"></div>
+
+    <!-- Pointer lock gentle notice -->
+    <div id="lock-hint" class="lock-hint hidden">Click viewport to lock mouse look · or drag to look</div>
+
+    <!-- Proximity Building Plaque -->
+    <div id="building-prompt" class="building-prompt hidden">
+      <div class="bp-top">
+        <span id="bp-category" class="bp-cat">Fish Market</span>
+        <span id="bp-phase" class="bp-badge">Opens Phase 2</span>
+      </div>
+      <div id="bp-name" class="bp-name">Coastal Fish Market</div>
+      <div id="bp-desc" class="bp-desc">Fresh-catch auctions, ice grading tables, and live harbour prices.</div>
+    </div>
+
+    <!-- Bottom Left: Multiplayer Chat -->
+    <div id="chat-panel" class="chat-panel">
+      <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" maxlength="240" placeholder="Press Enter to chat (/help)…" autocomplete="off" />
+      </form>
+    </div>
+
+    <!-- Bottom Right: Compact Controls Strip -->
+    <div class="controls-strip">
+      <span><kbd>WASD</kbd> Move</span>
+      <span><kbd>Shift</kbd> Run</span>
+      <span><kbd>V</kbd> Camera</span>
+      <span><kbd>Tab</kbd> Players</span>
+      <span><kbd>Esc</kbd> Menu</span>
+    </div>
+  </div>
+
+  <!-- Online Players Roster (Tab) -->
+  <div id="modal-roster" class="modal-backdrop hidden">
+    <div class="modal-card roster-card">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">MULTIPLAYER SESSION</div>
+          <h2>Online Anglers (<span id="roster-count">1</span>)</h2>
+        </div>
+        <button id="btn-roster-close" class="icon-btn" type="button">✕</button>
+      </div>
+      <div id="roster-list" class="roster-list"></div>
+    </div>
+  </div>
+
+  <!-- Pause / Settings Modal (Esc) -->
+  <div id="modal-pause" class="modal-backdrop hidden">
+    <div class="modal-card pause-card">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">CAPE HAVEN · ONLINE</div>
+          <h2>Menu &amp; Settings</h2>
+        </div>
+        <button id="btn-resume" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="setting-row">
+          <label>Camera Mode (<kbd>V</kbd>)</label>
+          <div class="segmented-row">
+            <button id="btn-cam-fp" class="seg-btn" type="button">First Person</button>
+            <button id="btn-cam-tp" class="seg-btn" type="button">Third Person</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label>Graphics Quality</label>
+          <div class="segmented-row">
+            <button data-quality="low" class="seg-btn" type="button">Low</button>
+            <button data-quality="medium" class="seg-btn" type="button">Medium</button>
+            <button data-quality="high" class="seg-btn active" type="button">High</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label for="slider-volume">Audio Volume</label>
+          <div class="slider-wrap">
+            <input id="slider-volume" type="range" min="0" max="100" value="55" />
+            <button id="btn-mute" class="btn-ghost btn-sm" type="button">Mute</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label for="slider-sens">Mouse Sensitivity</label>
+          <input id="slider-sens" type="range" min="40" max="200" value="100" />
+        </div>
+
+        <div class="setting-row">
+          <label>World Time Preview (Server Synced)</label>
+          <div class="segmented-row">
+            <button data-time="6.5" class="seg-btn" type="button">Dawn</button>
+            <button data-time="12.5" class="seg-btn" type="button">Noon</button>
+            <button data-time="18.2" class="seg-btn" type="button">Sunset</button>
+            <button data-time="22.5" class="seg-btn" type="button">Night</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label>Weather Preview (Server Synced)</label>
+          <div class="segmented-row wrap">
+            <button data-weather="clear" class="seg-btn" type="button">Clear</button>
+            <button data-weather="overcast" class="seg-btn" type="button">Overcast</button>
+            <button data-weather="rain" class="seg-btn" type="button">Rain</button>
+            <button data-weather="fog" class="seg-btn" type="button">Fog</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pause-actions">
+        <button id="btn-edit-char" class="btn-secondary" type="button">Edit Character</button>
+        <button id="btn-disconnect" class="btn-ghost" type="button">Disconnect</button>
+        <button id="btn-resume-primary" class="btn-primary" type="button">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online-Only Disconnect Modal -->
+  <div id="modal-disconnected" class="modal-backdrop hidden">
+    <div class="modal-card reconnect-card">
+      <div class="eyebrow">CONNECTION LOST</div>
+      <h2>Multiplayer Server Required</h2>
+      <p>World Fishing Simulator runs exclusively online with an authoritative server. Please reconnect to resume playing.</p>
+      <div class="pause-actions">
+        <button id="btn-reconnect" class="btn-primary" type="button">Reconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
